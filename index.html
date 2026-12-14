@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vánoční želvy</title>
+<meta name="description" content="Vánoční želví grafika pro 5. a 6. ročník: naprogramuj želvu, ať nakreslí stromeček, hvězdu, ozdoby a dárky.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/blockly/blockly_compressed.js"></script>
+<script src="vendor/blockly/cs.js"></script>
+</head>
+<body>
+<div class="shell" id="shell" hidden>
+  <header class="topbar">
+    <a class="brand" href="#" id="brandLink" aria-label="Vánoční želvy">
+      <svg class="brand-svg" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" fill="#2A4B9B"/><path d="M13 4 L20 19 H6 Z" fill="#fff"/><rect x="11.5" y="19" width="3" height="3.5" fill="#fff"/></svg>
+      <span><b>Vánoční želvy</b><small>Informatika – želví grafika</small></span>
+    </a>
+    <span class="pill num" id="stepPill">úloha 1 z 17</span>
+    <span class="spacer"></span>
+    <span class="pill" id="savePill" title="Práce se ukládá do tohoto prohlížeče"><i class="mark ok"></i>Uloženo</span>
+    <button class="pill who" id="whoBtn" title="Přepnout žáka"><i class="who-dot"></i><span id="whoName"></span></button>
+    <button class="btn small" id="finishBtn">Odevzdat práci</button>
+  </header>
+
+  <main class="layout">
+    <section class="col-task">
+      <div class="task-head">
+        <div class="eyebrow" id="lvlEyebrow"></div>
+        <h1 class="title" id="lvlTitle"></h1>
+        <p class="task-text" id="lvlText"></p>
+        <p class="goal"><span class="mark ok"></span><span id="lvlGoal"></span></p>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="work" aria-label="Plátno, na které kreslí želva"></canvas>
+        <div class="banner" id="banner" hidden></div>
+      </div>
+      <div class="controls">
+        <div class="speed" title="Rychlost želvy">
+          <svg viewBox="0 0 28 18" class="ico" aria-label="pomalu"><ellipse cx="13" cy="10" rx="8" ry="5.5" fill="#14171f"/><circle cx="23.5" cy="9" r="3" fill="#14171f"/><rect x="7" y="13" width="3" height="4" fill="#14171f"/><rect x="16" y="13" width="3" height="4" fill="#14171f"/><path d="M5 10 L1.5 11.5 L5 12" fill="#14171f"/></svg>
+          <input type="range" id="speed" min="1" max="5" step="1" value="3" aria-label="Rychlost želvy">
+          <svg viewBox="0 0 28 18" class="ico" aria-label="rychle"><ellipse cx="12" cy="11.5" rx="8" ry="5" fill="#14171f"/><circle cx="21" cy="8" r="3.4" fill="#14171f"/><path d="M19.5 5.5 L17 0.5 L19.6 0.6 L21.5 5 Z M22 5 L22.6 0 L24.6 1 L23.6 5.4 Z" fill="#14171f"/><circle cx="4" cy="10" r="2.2" fill="#14171f"/><rect x="14" y="14.5" width="6" height="3" fill="#14171f"/></svg>
+        </div>
+        <div class="btn-row run-row">
+          <button class="btn primary" id="runBtn">Spustit</button>
+          <button class="btn" id="stepBtn">Další krok</button>
+          <button class="btn ghost" id="clearBtn">Vyčistit plátno</button>
+        </div>
+        <label class="check small"><input type="checkbox" id="showTarget" checked> vzor</label>
+      </div>
+    </section>
+
+    <section class="col-code">
+      <div class="code-head">
+        <span class="eyebrow">Program</span>
+        <span class="spacer"></span>
+        <button class="btn small ghost" id="hintBtn">Nápověda</button>
+        <button class="btn small ghost" id="resetBtn">Začít úlohu znovu</button>
+        <button class="btn small ghost" id="solveBtn" hidden>Ukázat řešení</button>
+      </div>
+      <div class="hintbox" id="hintBox" hidden></div>
+      <div id="blockly"></div>
+    </section>
+
+    <aside class="col-tree">
+      <div class="eyebrow">Náš stromeček</div>
+      <canvas id="tree" aria-label="Stromeček složený z hotových úloh"></canvas>
+      <nav class="map" id="map" aria-label="Úlohy"></nav>
+    </aside>
+  </main>
+</div>
+
+<!-- Uvítání -->
+<div class="welcome" id="welcome" hidden>
+  <div class="welcome-card">
+    <svg class="welcome-mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" fill="#2A4B9B"/><path d="M13 4 L20 19 H6 Z" fill="#fff"/><rect x="11.5" y="19" width="3" height="3.5" fill="#fff"/></svg>
+    <div class="eyebrow">Informatika – vánoční hodina</div>
+    <h1 class="title">Vánoční želvy</h1>
+    <p class="sub">Naprogramuj želvu Žofku, ať nakreslí stromeček, hvězdu, ozdoby a dárky. Na konci si stáhneš vánoční obrázek.</p>
+    <hr class="rule">
+    <div id="profiles" class="profiles"></div>
+    <form id="newForm" class="new-form">
+      <h2 class="h2" id="newTitle">Jsem tu poprvé</h2>
+      <label class="field"><span>Jméno a příjmení</span><input type="text" id="nameIn" autocomplete="off" maxlength="40" placeholder="např. Jana Nováková" required></label>
+      <label class="field"><span>Třída</span><input type="text" id="clsIn" autocomplete="off" maxlength="10" placeholder="např. 5. A"></label>
+      <button class="btn primary wide xl" type="submit">Začít kreslit</button>
+      <p class="small muted" id="storageNote">Práce se průběžně ukládá do tohoto prohlížeče. Když omylem zavřeš okno, stačí stránku znovu otevřít.</p>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
+<div id="toasts" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
