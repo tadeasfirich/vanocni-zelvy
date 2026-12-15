@@ -1,5 +1,5 @@
 // Želva: rozbalení programu na jednotlivé příkazy, kreslení a porovnání se vzorem.
-import { COLORS, F, B, L, R } from './levels.js';
+import { COLORS, F, B, L, R } from './levels.js?v=2';
 
 export const MAX_STEPS = 6000;
 

@@ -1,8 +1,8 @@
 // Vánoční obrázek ke stažení: stromeček, vlevo dole jméno a kam žák došel, vpravo přáníčko.
-import { LEVELS, CHAPTERS } from './levels.js';
-import { drawScene } from './tree.js';
-import { drawTurtle } from './turtle.js';
-import { CONFIG } from './config.js';
+import { LEVELS, CHAPTERS } from './levels.js?v=2';
+import { drawScene } from './tree.js?v=2';
+import { drawTurtle } from './turtle.js?v=2';
+import { CONFIG } from './config.js?v=2';
 
 export const CARD_W = 1600, CARD_H = 1000;
 
@@ -16,7 +16,8 @@ export function progressInfo(p) {
 
 function wish(p) {
   const n = progressInfo(p).count;
-  const a = n >= 14 ? 'Dnes to došlo až k mistrovským ozdobám: opakování uvnitř opakování. Na takovou úroveň jsou pyšní i starší spolužáci.'
+  const a = n >= 18 ? 'Zvládnutý je i bonus se správnými úhly: devítihvězda i duhová hvězda z kosočtverců. Úhly nehádáš, ale počítáš – tak pracují opravdoví programátoři.'
+    : n >= 14 ? 'Dnes to došlo až k mistrovským ozdobám: opakování uvnitř opakování. Na takovou úroveň jsou pyšní i starší spolužáci.'
     : n >= 11 ? 'Stromeček je ozdobený a pod ním leží dárky. Opakování s posunem ti jde – z obyčejného čtverce umíš vykouzlit ozdobu.'
       : n >= 5 ? 'Tvoje želva dnes nakreslila stromeček, posadila na něj hvězdu a naučila se opakovat. Kdo umí opakování, ušetří spoustu práce.'
         : 'Tvoje želva dnes udělala první kroky a stromeček už roste. Přesně takhle začínal každý programátor.';
@@ -24,7 +25,7 @@ function wish(p) {
 }
 
 function wrap(ctx, text, maxW) {
-  text = text.replace(/(^|\s)([aikosuvzAIKOSUVZ]) /g, '$1$2\u00a0');
+  text = text.replace(/(?<=^|\s)([aikosuvzAIKOSUVZ]) /g, '$1\u00a0');
   const words = text.split(' '); const lines = []; let cur = '';
   for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
   if (cur) lines.push(cur); return lines;

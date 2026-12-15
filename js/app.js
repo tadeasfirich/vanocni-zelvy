@@ -1,13 +1,14 @@
 /* global Blockly */
-import { LEVELS, CHAPTERS, hasRepeat } from './levels.js';
-import { defineBlocks, toolboxJson, programToWorkspaceJson, readProgram, countBlocks } from './blocks.js';
-import { expand, Turtle, runHeadless, bboxOf, drawOps, compare, drawTurtle, MAX_STEPS, fillsAnimating } from './turtle.js';
-import { drawScene, landingRect } from './tree.js';
-import { renderCard, fileName, progressInfo } from './card.js';
-import { loadAll, saveAll, newProfile, normKey, compactOps, storageWorks } from './store.js';
-import { CONFIG } from './config.js';
+import { LEVELS, CHAPTERS, hasRepeat } from './levels.js?v=2';
+import { defineBlocks, toolboxJson, programToWorkspaceJson, readProgram, countBlocks } from './blocks.js?v=2';
+import { expand, Turtle, runHeadless, bboxOf, drawOps, compare, drawTurtle, MAX_STEPS, fillsAnimating } from './turtle.js?v=2';
+import { drawScene, landingRect } from './tree.js?v=2';
+import { renderCard, fileName, progressInfo } from './card.js?v=2';
+import { loadAll, saveAll, newProfile, normKey, compactOps, storageWorks } from './store.js?v=2';
+import { CONFIG } from './config.js?v=2';
 
 const $ = (id) => document.getElementById(id);
+export const APP_VERSION = '2';
 const TEACHER = new URLSearchParams(location.search).has('ucitel');
 
 const app = {
@@ -69,11 +70,22 @@ $('newForm').addEventListener('submit', (e) => {
 });
 
 function activate(key) {
-  app.key = key; app.p = app.data.profiles[key]; app.data.active = key; app.p.used = Date.now(); save();
+  app.key = key; app.p = app.data.profiles[key]; app.data.active = key; app.p.used = Date.now();
+  const before = app.p.reached || 0;
+  migrate(app.p); save();
+  if (app.p.reached > before && before > 0) setTimeout(() => toast('Přibyly nové bonusové úlohy. Najdeš je v mapě vpravo dole – kapitola Bonus.'), 900);
   $('welcome').hidden = true; $('shell').hidden = false;
   $('whoName').textContent = app.p.name;
   $('speed').value = app.p.speed || 3;
   requestAnimationFrame(() => { layout(); goto(Math.min(app.p.current || 0, LEVELS.length - 1), true); });
+}
+
+// Když přibudou nové úlohy, odemkne se další úloha za tou nejdál hotovou/přeskočenou.
+function migrate(p) {
+  p.skipped = p.skipped || {}; p.done = p.done || {}; p.ws = p.ws || {};
+  let far = -1;
+  LEVELS.forEach((l, i) => { if (p.done[l.id] || p.skipped[l.id]) far = i; });
+  p.reached = Math.max(p.reached || 0, Math.min(far + 1, LEVELS.length - 1));
 }
 
 /* ---------------- úlohy ---------------- */
@@ -313,7 +325,7 @@ function complete(r) {
   delete p.skipped[lv.id];
   p.reached = Math.max(p.reached || 0, Math.min(app.idx + 1, LEVELS.length - 1));
   save(); renderMap();
-  const where = { tree: 'Patro letí na stromek.', star: 'Hvězda svítí na špičce.', orn: 'Ozdoba visí na stromku.', gift: 'Dárek je pod stromkem.' }[lv.role];
+  const where = lv.where || { tree: 'Patro letí na stromek.', star: 'Hvězda svítí na špičce.', orn: 'Ozdoba visí na stromku.', gift: 'Dárek je pod stromkem.' }[lv.role];
   const blocks = countBlocks(r.prog);
   const stat = hasRepeat(r.prog) ? ` Želva udělala ${r.steps} kroků, a tvůj program přitom má jen ${blocks} ${blocks < 5 ? 'bloky' : 'bloků'}.` : '';
   const last = app.idx >= LEVELS.length - 1;
@@ -565,10 +577,42 @@ function toast(text, action, fn) {
   $('toasts').append(t); setTimeout(() => t.remove(), action ? 7000 : 4500);
 }
 
+/* ---------------- nová verze ---------------- */
+// Každou minutu se podívá, jestli na GitHubu není novější verze. Když ano, nabídne obnovení.
+// Práce se před obnovením uloží a po obnovení se pokračuje tam, kde žák skončil.
+let updateShown = false;
+async function checkUpdate() {
+  if (updateShown) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const v = await r.json();
+    if (v.version && String(v.version) !== APP_VERSION) showUpdate(v.note);
+  } catch (e) { /* bez sítě nevadí */ }
+}
+function showUpdate(note) {
+  updateShown = true;
+  const t = el('div', 'toast update');
+  t.append(el('span', '', (note || 'Je tu nová verze aplikace.') + ' Tvoje práce zůstane uložená.'));
+  const b = el('button', '', 'Obnovit stránku');
+  b.onclick = () => { saveNow(); location.reload(); };
+  const later = el('button', 'later', 'Později');
+  later.onclick = () => { t.remove(); setTimeout(() => { updateShown = false; }, 5 * 60 * 1000); };
+  t.append(b, later); $('toasts').append(t);
+}
+function saveNow() {
+  if (app.key) sessionStorage.setItem('zelvy-session', app.key);
+  if (app.ws && app.lv && app.p) app.p.ws[app.lv.id] = Blockly.serialization.workspaces.save(app.ws);
+  saveAll(app.data);
+}
+setInterval(checkUpdate, 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+setTimeout(checkUpdate, 5000);
+
 /* ---------------- start ---------------- */
 app.api = { goto, loadSolution: () => $('solveBtn').onclick(), LEVELS, openFinish, renderCard };
 document.fonts && document.fonts.ready.then(() => { if (app.p) { drawTree(); } });
 if (app.data.active && app.data.profiles[app.data.active] && sessionStorage.getItem('zelvy-session') === app.data.active) activate(app.data.active);
 else showWelcome();
 // Po obnovení stránky ve stejné kartě pokračuje rovnou; nová karta se zeptá, kdo kreslí.
-window.addEventListener('beforeunload', () => { if (app.key) sessionStorage.setItem('zelvy-session', app.key); if (app.ws && app.lv) { app.p.ws[app.lv.id] = Blockly.serialization.workspaces.save(app.ws); saveAll(app.data); } });
+window.addEventListener('beforeunload', saveNow);

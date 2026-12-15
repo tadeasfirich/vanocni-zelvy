@@ -31,7 +31,9 @@ export const CHAPTERS = [
   { id: 'E', name: 'Mistrovské ozdoby', learn: 'Opakování uvnitř opakování',
     story: 'Tahle kapitola je pro mistry. Žádné hotové bloky: tvar postavíš z opakování a celý ho dáš do dalšího opakování. Tak vznikají nejsložitější ozdoby – úroveň šesťáků a výš.' },
   { id: 'F', name: 'Moje ozdoba', learn: 'Vlastní nápad – volné plátno',
-    story: 'Volné plátno. Vymysli vlastní ozdobu: můžeš měnit barvy, zvedat pero, kombinovat čtverce a trojúhelníky. Jediná podmínka – použij opakování.' }
+    story: 'Volné plátno. Vymysli vlastní ozdobu: můžeš měnit barvy, zvedat pero, kombinovat čtverce a trojúhelníky. Jediná podmínka – použij opakování.' },
+  { id: 'G', name: 'Bonus: Správné úhly', learn: 'Úhel nehádej, ale vypočítej',
+    story: 'Bonus pro ty nejlepší, inspirovaný sadou Správné úhly z Umíme to. Na nebe nad stromkem vyvěsíš dvě nejúžasnější ozdoby. Čísla tu nikdo nedá – úhel si musíš spočítat. Hádání by trvalo do Velikonoc.' }
 ];
 
 const GREEN = { fill: '#2e9e4f', stroke: '#1d6e35' };
@@ -228,6 +230,43 @@ export const LEVELS = [
     start: [], toolbox: [REP(10), M(30), TL(36), SQ(30), TRI(30), { k: 'color', c: 'duha' }, { k: 'up' }, { k: 'down' }],
     place: { cx: 2, cy: 54, size: 26 }, requireRepeat: true,
     hints: ['Zkus: opakuj 10 × [nakresli trojúhelník, otoč 36].', 'Barvu pera změníš zeleným blokem „barva pera“. Duha mění barvu podle směru želvy.']
+  },
+  // ---------- G: BONUS – SPRÁVNÉ ÚHLY (podle Umíme to) ----------
+  {
+    id: 'G1', ch: 'G', title: 'Devítihvězda', role: 'star', where: 'Devítihvězda září na nebi vlevo od stromku.',
+    text: 'Zlatá hvězda s devíti ostrými cípy. Želva jde vždycky 100 kroků a otočí se vpravo. Kolikrát a o kolik? Úhel spočítej.',
+    goal: 'Nakresli devítihvězdu podle vzoru.',
+    modes: { d: 'fixed', a: 'number', dir: 'fixed', n: 'number' },
+    solution: [REP(9, [M(100), TR(160)])],
+    start: [], toolbox: [REP(2), M(100), TR(0)],
+    fill: '#f6c21c', stroke: '#c79200', width: 2.4, place: { cx: -66, cy: 214, size: 50 }, requireRepeat: true,
+    hints: [
+      'U pěticípé hvězdy se želva otočila o 144°. Celkem 5 × 144° = 720°, tedy dvakrát dokola.',
+      'Devítihvězda ze vzoru oběhne dokola čtyřikrát: 4 × 360° = 1440°. Cípů je 9.',
+      '1440 : 9 = ? (Pomůže: 9 × 100 = 900, 9 × 60 = 540.)'
+    ],
+    diagnose: (p) => { const n = firstRepeat(p), a = firstTurn(p);
+      if (n && n !== 9) return `Hvězda má 9 cípů, takže opakuj 9krát. Teď je tam ${n}.`;
+      if (a === 40) return '40° nakreslí devítiúhelník, ne hvězdu. Cípy jsou ostré – želva se musí otáčet mnohem víc.';
+      if (a === 120) return 'Se 120° želva kreslí pořád dokola stejný trojúhelník.';
+      if (a === 80) return 'Hvězda se zavřela, jen má tlusté cípy – želva oběhla dokola jen dvakrát. Ve vzoru oběhne čtyřikrát.';
+      if (a && (9 * a) % 360 !== 0) return `9 × ${a}° = ${9 * a}°. To není celý počet otoček dokola (360, 720, 1080, 1440…), takže se hvězda neuzavře.`;
+      return null; }
+  },
+  {
+    id: 'G2', ch: 'G', title: 'Nejúžasnější ozdoba', role: 'orn', pen: 'duha', width: 2.6, where: 'Duhová hvězda svítí na nebi vpravo od stromku.',
+    text: 'Osm kosočtverců kolem středu – podle Osmičetné kytky z Umíme to. Kosočtverec má dva ostré a dva tupé rohy. Spočítej obě otočky i otočku mezi kosočtverci.',
+    goal: 'Opakování v opakování: 8 kosočtverců se stranou 45.',
+    modes: { d: 'fixed', a: 'number', dir: 'fixed', n: 'number' },
+    solution: [REP(8, [REP(2, [M(45), TL(45), M(45), TL(135)]), TL(45)])],
+    start: [], toolbox: [REP(2), M(45), TL(0)],
+    place: { cx: 66, cy: 214, size: 52 }, requireRepeat: true,
+    hints: [
+      'Kosočtverec: opakuj 2 × [běž 45, otoč ostrý roh, běž 45, otoč tupý roh].',
+      'Osm kosočtverců dokola: mezi nimi otočka 360 : 8. Stejně velký je i ostrý roh.',
+      'Dvě sousední otočky v kosočtverci dají dohromady 180°. 180 − 45 = ?'
+    ],
+    diagnose: (p) => { const bad = pairNot180(p); return bad ? `Otočky ${bad[0]}° a ${bad[1]}° dávají ${bad[0] + bad[1]}°. Aby se kosočtverec uzavřel, musí dvě sousední otočky dát dohromady 180°.` : null; }
   }
 ];
 
@@ -236,4 +275,10 @@ function walk(p, fn) { for (const b of p) { fn(b); if (b.body) walk(b.body, fn);
 function turnsHave(p, a) { let f = false; walk(p, (b) => { if (b.k === 'turn' && Number(b.a) === a) f = true; }); return f; }
 function firstRepeat(p) { let n = null; walk(p, (b) => { if (n === null && b.k === 'repeat') n = Number(b.n); }); return n; }
 function firstTurn(p) { let a = null; walk(p, (b) => { if (a === null && b.k === 'turn') a = Number(b.a); }); return a; }
+function pairNot180(p) {
+  let found = null;
+  walk(p, (b) => { if (found || b.k !== 'repeat') return; const t = (b.body || []).filter((x) => x.k === 'turn').map((x) => Number(x.a));
+    if (t.length === 2 && b.body.every((x) => x.k !== 'repeat') && t[0] + t[1] !== 180) found = t; });
+  return found;
+}
 export function hasRepeat(p) { let f = false; walk(p, (b) => { if (b.k === 'repeat') f = true; }); return f; }

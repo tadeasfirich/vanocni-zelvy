@@ -1,6 +1,6 @@
 // Stromeček složený z hotových úloh – náhled vpravo i obrázek na konci.
-import { LEVELS } from './levels.js';
-import { bboxOf, drawOps } from './turtle.js';
+import { LEVELS } from './levels.js?v=2';
+import { bboxOf, drawOps } from './turtle.js?v=2';
 
 // Svět stromečku: x -100..100, y -10..262 (y nahoru, 0 = zem)
 const WORLD = { x0: -104, x1: 104, y0: -14, y1: 262 };

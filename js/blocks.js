@@ -1,7 +1,7 @@
 // Bloky pro Blockly. Každá úloha určuje, jestli je hodnota v bloku daná (popisek),
 // volitelná (rozbalovací nabídka), nebo psaná (číslo do okénka).
 /* global Blockly */
-import { COLORS, F, B, L, R } from './levels.js';
+import { COLORS, F, B, L, R } from './levels.js?v=2';
 
 export const COL = { motion: '#4C6FD1', loop: '#E39A12', custom: '#D4508F', pen: '#1f9d6a', start: '#2A4B9B' };
 

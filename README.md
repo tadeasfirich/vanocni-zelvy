@@ -20,7 +20,7 @@ Bez build kroku, bez přihlašování. Blockly je přibalené ve složce `vendor
 **Režim učitele:** `https://tadeasfirich.github.io/vanocni-zelvy/?ucitel` odemkne všechny úlohy
 a přidá tlačítko *Ukázat řešení*. Hodí se na panel a na kontrolu.
 
-## Postup úloh (17)
+## Postup úloh (19)
 
 | Kapitola | Úloha | Co se mění |
 |---|---|---|
@@ -31,6 +31,7 @@ a přidá tlačítko *Ukázat řešení*. Hodí se na panel a na kontrolu.
 | Dárečky | Krabice, dlouhý dárek | vše psané; v opakování dva různé kroky |
 | Mistrovské ozdoby | Kruh z čtverců, hvězda z hvězd, oprava vločky | opakování uvnitř opakování (6. ročník) |
 | Moje ozdoba | Volné plátno | barvy, zvednout/položit pero, podmínkou je opakování |
+| Bonus: Správné úhly | Devítihvězda, nejúžasnější ozdoba | podle sady *Správné úhly* v Umíme to: úhel se počítá (9 × 160° = 1440°; kosočtverec 45° + 135° = 180°) |
 
 Úloha je hotová, když kresba sedí na šedý vzor (porovnání po pixelech, nezáleží na tom, jakou cestou
 žák k obrázku došel). Kde je to podstatou úlohy, aplikace navíc chce blok *opakuj*. Po neúspěchu
@@ -45,6 +46,13 @@ světýlkách, aby při tom neshodili ozdoby. Didakticky je hvězda zároveň ne
 Všechno se ukládá do `localStorage` prohlížeče (program každé úlohy, hotové kresby, rychlost, reflexe).
 Když žák omylem zavře okno, po otevření odkazu si klikne na svoje jméno a pokračuje. Na jednom počítači
 může mít práci uloženou víc žáků, nic se nepřepíše. V anonymním okně se neukládá, aplikace na to upozorní.
+
+## Nová verze během hodiny
+
+Aplikace každou minutu kontroluje `version.json`. Když se číslo liší od `APP_VERSION` v `js/app.js`,
+žákům se objeví nabídka „Obnovit stránku“. Práce se před obnovením uloží a žák pokračuje tam, kde byl.
+Při další úpravě zvyš číslo v `version.json`, `APP_VERSION` i `?v=` u importů (kvůli mezipaměti
+GitHub Pages). Nově odemčené úlohy se dopočítají z hotových, takže žákům nic nezmizí.
 
 ## Úpravy
 
